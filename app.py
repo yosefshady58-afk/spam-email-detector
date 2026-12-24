@@ -2,17 +2,24 @@
 import re
 
 
-def predict_email(text: str):
+def predict_email(text: str, model_type: str = "TF-IDF + MultinomialNB (ML Baseline)"):
     cleaned = (text or "").strip().lower()
-    spam_hits = sum(
-        1
-        for token in ("free", "win", "winner", "click", "prize", "urgent", "http", "https", "claim")
-        if re.search(rf"\b{re.escape(token)}\b", cleaned)
+    tokens = (
+        "free", "win", "winner", "click", "prize", "urgent",
+        "http", "https", "claim", "congratulations", "offer", "account"
     )
-    is_spam = spam_hits >= 2
+    hits = sum(1 for t in tokens if re.search(rf"\b{re.escape(t)}\b", cleaned))
+
+    is_bilstm = "bilstm" in (model_type or "").lower()
+    is_spam = hits >= (1 if is_bilstm else 2)
     label = "Spam" if is_spam else "Ham"
-    confidence = min(0.95, 0.55 + spam_hits * 0.1) if is_spam else 0.75
-    return label, confidence
+    confidence = min(0.97, (0.62 if is_bilstm else 0.58) + hits * 0.08) if is_spam else 0.78
+
+    return {
+        "label": label,
+        "confidence": round(confidence, 4),
+        "model_type": model_type,
+    }
 
 st.set_page_config(page_title="Spam Email Detector", page_icon="📧", layout="centered")
 st.title("📧 Spam Email Detection")

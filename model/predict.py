@@ -17,5 +17,6 @@ def predict_email(text: str, model_type: str = "TF-IDF + MultinomialNB (ML Basel
     return {
         "label": label,
         "confidence": round(confidence, 4),
+          "model": model_type,
         "model_type": model_type,
     }

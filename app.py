@@ -42,4 +42,4 @@ if st.button("تحليل الرسالة", type="primary"):
             st.error(f"🚨 Spam — ثقة: {res['confidence']*100:.2f}%")
         else:
             st.success(f"✅ Ham — ثقة: {res['confidence']*100:.2f}%")
-        st.caption(f"الموديل: {res['model']}")
+        st.caption(f"الموديل: {res.get('model') or res.get('model_type') or model_choice}")
